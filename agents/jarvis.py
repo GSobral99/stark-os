@@ -1,6 +1,7 @@
 from pathlib import Path
 import ollama
 import json
+from tools.common import get_time
 
 MODEL = "llama3.2:3b"
 BASE = Path("workspace").resolve()
@@ -112,6 +113,7 @@ TOOLS = {"list_files": list_files,
          "create_directory": create_directory,
          "read_file": read_file,
          "write_file": write_file,
+         "get_time": get_time,
 }
 
 SYSTEM = (
@@ -123,6 +125,7 @@ SYSTEM = (
     "Call only the tools needed for the request, then stop calling tools. "
     "After a tool succeeds, confirm in one short sentence what you did. "
     "When asked to read a file, show its content and do nothing else. "
+    "Use ONLY these tools: list_files, create_directory, read_file, write_file, get_time. "
     "Respond in the language spoken by the user, keeping your answers brief."
 )
 
