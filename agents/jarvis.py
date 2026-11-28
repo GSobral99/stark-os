@@ -17,7 +17,7 @@ def list_files(directory: str = ".") -> str:
     """Lists files and directories of a directory in the workspace.
 
     Args:
-        directory: Path, eg. "." or "notes".
+        directory: Relative path of the directory. Use "." for the workspace root.
     """
     try:
         items = [f.name + ("/" if f.is_dir() else "") for f in _safe(directory).iterdir()]
