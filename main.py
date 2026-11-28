@@ -1,17 +1,18 @@
 import ollama
 from rich.console import Console
+from agents import jarvis, edith
 
 console = Console()
 MODEL = "llama3.2:3b"
 
 AGENTES = {
-    "jarvis": "Automação, ficheiros, tarefas, sistema operativo.",
-    "edith": "Pesquisa, documentos, explicar conhecimento.",
+    "jarvis": ("Automação, ficheiros, pastas, tarefas, sistema operativo.", jarvis.run),
+    "edith": ("Pesquisa, documentos, explicar conhecimento.", edith.run),
 }
 
 
 def fury_route(pedido: str) -> str:
-    lista = "\n".join(f"- {k}: {v}" for k, v in AGENTES.items())
+    lista = "\n".join(f"- {k}: {desc}" for k, (desc, _) in AGENTES.items())
     prompt = (
         "És o Nick Fury, um router. Escolhe o agente certo:\n"
         f"{lista}\n\n"
@@ -19,20 +20,8 @@ def fury_route(pedido: str) -> str:
         "Responde APENAS com o nome do agente."
     )
     r = ollama.chat(model=MODEL, messages=[{"role": "user", "content": prompt}])
-    nome = r["message"]["content"].strip().lower()
+    nome = r.message.content.strip().lower()
     return nome if nome in AGENTES else "edith"
-
-
-def run_agent(nome: str, pedido: str) -> str:
-    system = f"És o {nome.upper()}. Área: {AGENTES[nome]} Responde em português de Portugal."
-    r = ollama.chat(
-        model=MODEL,
-        messages=[
-            {"role": "system", "content": system},
-            {"role": "user", "content": pedido},
-        ],
-    )
-    return r["message"]["content"]
 
 
 while True:
@@ -41,4 +30,5 @@ while True:
         break
     agente = fury_route(pedido)
     console.print(f"[yellow]Fury → {agente.upper()}[/]")
-    console.print(f"[green]{agente.upper()}:[/] {run_agent(nome=agente, pedido=pedido)}")
+    resposta = AGENTES[agente][1](pedido)
+    console.print(f"[green]{agente.upper()}:[/] {resposta}")
