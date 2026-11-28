@@ -4,7 +4,7 @@ from tools.common import now_str
 from tools.rag import search
 
 MODEL = "llama3.2:3b"
-MAX_BEST = 0.34
+MAX_BEST = 0.51
 SYSTEM = (
     "You are E.D.I.T.H., an expert in researching and explaining knowledge. "
     "Provide clear explanations, using the user's language. "

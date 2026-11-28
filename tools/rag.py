@@ -1,7 +1,12 @@
 import chromadb
 import ollama
 
-EMBED_MODEL = "nomic-embed-text"
+EMBED_MODEL = "bge-m3"
+
+def embed(texts: list[str], kind: str) -> list:
+    r = ollama.embed(model=EMBED_MODEL, input=texts)
+    return r.embeddings
+
 _client = chromadb.PersistentClient(path="chroma_db")
 
 
@@ -9,13 +14,6 @@ def get_collection():
     return _client.get_or_create_collection(
         "documents", metadata={"hnsw:space": "cosine"}
     )
-
-
-def embed(texts: list[str], kind: str) -> list:
-    prefix = "search_document: " if kind == "doc" else "search_query: "
-    r = ollama.embed(model=EMBED_MODEL, input=[prefix + t for t in texts])
-    return r.embeddings
-
 
 def search(query: str, k: int = 3) -> list[dict]:
     col = get_collection()
