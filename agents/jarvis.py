@@ -37,14 +37,38 @@ def create_directory(name: str) -> str:
         return f"Directory '{name}' created."
     except Exception as e:
         return f"Error: {e}"
+
+
+MAX_CHARS = 4000
+
+def read_file(path: str) -> str:
+    """Reads the text content of a file in the workspace.
+
+    Args:
+        path: Relative path of the file inside the workspace.
+    """
+    try:
+        p = _safe(path)
+        if not p.is_file():
+            return f"Error: '{path}' is not a file or does not exist."
+        text = p.read_text(encoding="utf-8")
+        if len(text) > MAX_CHARS:
+            return text[:MAX_CHARS] + f"\n...[truncated, file has {len(text)} characters]"
+        return text or "(empty file)"
+    except UnicodeDecodeError:
+        return "Error: this file is not a readable text file."
+    except Exception as e:
+        return f"Error: {e}"
+
+
 """
-def read_file():
-
-
 def write_file():
 """
 
-TOOLS = {"list_files": list_files, "create_directory": create_directory}
+TOOLS = {"list_files": list_files,
+         "create_directory": create_directory,
+         "read_file": read_file,
+}
 
 SYSTEM = (
     "You are J.A.R.V.I.S., an automation system. "

@@ -20,6 +20,7 @@ def fury_route(request: str) -> str:
         "Create a folder for my photos -> jarvis\n"
         "What files do I have? -> jarvis\n"
         "Where is that folder? -> jarvis\n"
+        "Read the file test.txt -> jarvis\n"
         "What is a RAG file? -> edith\n"
         "How does an embedding work? -> edith\n"
         "What is your knowledge cutoff? -> edith\n\n"
