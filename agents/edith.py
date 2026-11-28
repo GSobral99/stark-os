@@ -2,17 +2,17 @@ import ollama
 
 MODEL = "llama3.2:3b"
 SYSTEM = (
-    "És a E.D.I.T.H., especialista em pesquisa e explicação de conhecimento. "
-    "Explica com clareza, em português de Portugal. Se não souberes, diz que não sabes."
+    "You are E.D.I.T.H., an expert in researching and explaining knowledge."
+    "Provide clear explanations, using the users spoken language. If you do not know the answer, state that you do not know."
 )
 
 
-def run(pedido: str) -> str:
+def run(request: str) -> str:
     r = ollama.chat(
         model=MODEL,
         messages=[
             {"role": "system", "content": SYSTEM},
-            {"role": "user", "content": pedido},
+            {"role": "user", "content": request},
         ],
     )
     return r.message.content

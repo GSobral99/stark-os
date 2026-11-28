@@ -6,54 +6,59 @@ BASE = Path("workspace").resolve()
 BASE.mkdir(exist_ok=True)
 
 
-def _seguro(caminho: str) -> Path:
-    p = (BASE / caminho).resolve()
+def _safe(path: str) -> Path:
+    p = (BASE / path).resolve()
     if not p.is_relative_to(BASE):
-        raise ValueError("Caminho fora da pasta permitida")
+        raise ValueError("Path out of the safe designsted directory")
     return p
 
 
-def listar_ficheiros(pasta: str = ".") -> str:
-    """Lista os ficheiros e pastas dentro de uma pasta do workspace.
+def list_files(directory: str = ".") -> str:
+    """Lists files and directories of a directory in the workspace.
 
     Args:
-        pasta: Caminho relativo da pasta, por exemplo "." ou "notas".
+        directory: Path, eg. "." or "notes".
     """
     try:
-        itens = [f.name + ("/" if f.is_dir() else "") for f in _seguro(pasta).iterdir()]
-        return "\n".join(itens) or "(vazia)"
+        items = [f.name + ("/" if f.is_dir() else "") for f in _safe(directory).iterdir()]
+        return "\n".join(items) or "(empty)"
     except Exception as e:
-        return f"Erro: {e}"
+        return f"Error: {e}"
 
 
-def criar_pasta(nome: str) -> str:
-    """Cria uma pasta nova dentro do workspace.
+def create_directory(name: str) -> str:
+    """Creates a new directory inside the workspace.
 
     Args:
-        nome: Nome ou caminho relativo da pasta a criar.
+        name: Name or directory path (to create).
     """
     try:
-        _seguro(nome).mkdir(parents=True, exist_ok=True)
-        return f"Pasta '{nome}' criada."
+        _safe(name).mkdir(parents=True, exist_ok=True)
+        return f"Directory '{name}' created."
     except Exception as e:
-        return f"Erro: {e}"
+        return f"Error: {e}"
+"""
+def read_file():
 
 
-TOOLS = {"listar_ficheiros": listar_ficheiros, "criar_pasta": criar_pasta}
+def write_file():
+"""
+
+TOOLS = {"list_files": list_files, "create_directory": create_directory}
 
 SYSTEM = (
-    "És o J.A.R.V.I.S., assistente de automação. "
-    "Usa as ferramentas para executar o que o utilizador pede. "
-    "Responde em português de Portugal, de forma curta."
+    "You are J.A.R.V.I.S., an automation system. "
+    "Use the available tools to carry out the user's requests. "
+    "Respond in the language spoken by the user, keeping your answers brief."
 )
 
 
-def run(pedido: str) -> str:
+def run(request: str) -> str:
     messages = [
         {"role": "system", "content": SYSTEM},
-        {"role": "user", "content": pedido},
+        {"role": "user", "content": request},
     ]
-    for _ in range(5):  # limite de passos
+    for _ in range(5):  # step limit
         r = ollama.chat(model=MODEL, messages=messages, tools=list(TOOLS.values()))
         msg = r.message
         messages.append(msg)
@@ -61,8 +66,8 @@ def run(pedido: str) -> str:
             return msg.content
         for call in msg.tool_calls:
             fn = TOOLS.get(call.function.name)
-            resultado = fn(**call.function.arguments) if fn else "Ferramenta desconhecida."
+            result = fn(**call.function.arguments) if fn else "Unkown tool."
             messages.append(
-                {"role": "tool", "tool_name": call.function.name, "content": str(resultado)}
+                {"role": "tool", "tool_name": call.function.name, "content": str(result)}
             )
-    return "Demasiados passos, parei."
+    return "Too many steps, I stopped."

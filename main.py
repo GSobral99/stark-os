@@ -5,30 +5,33 @@ from agents import jarvis, edith
 console = Console()
 MODEL = "llama3.2:3b"
 
-AGENTES = {
-    "jarvis": ("Automação, ficheiros, pastas, tarefas, sistema operativo.", jarvis.run),
-    "edith": ("Pesquisa, documentos, explicar conhecimento.", edith.run),
+AGENTS = {
+    "jarvis": ("Automation, files, folders, tasks, operating system.", jarvis.run),
+    "edith": ("Research, documents, explaining knowledge.", edith.run),
 }
 
 
-def fury_route(pedido: str) -> str:
-    lista = "\n".join(f"- {k}: {desc}" for k, (desc, _) in AGENTES.items())
+def fury_route(request: str) -> str:
+    agent_list = "\n".join(f"- {k}: {desc}" for k, (desc, _) in AGENTS.items())
     prompt = (
-        "És o Nick Fury, um router. Escolhe o agente certo:\n"
-        f"{lista}\n\n"
-        f"Pedido: {pedido}\n"
-        "Responde APENAS com o nome do agente."
+        "You are Nick Fury, a router. Pick the right agent for the request:\n"
+        f"{agent_list}\n\n"
+        f"Request: {request}\n"
+        "Reply ONLY with the agent name."
     )
     r = ollama.chat(model=MODEL, messages=[{"role": "user", "content": prompt}])
-    nome = r.message.content.strip().lower()
-    return nome if nome in AGENTES else "edith"
+    answer = r.message.content.strip().lower()
+    for name in AGENTS:  # tolerates answers like "jarvis." or "Agent: jarvis"
+        if name in answer:
+            return name
+    return "edith"  # default
 
 
 while True:
-    pedido = console.input("[bold cyan]Tu > [/]")
-    if pedido in ("sair", "exit"):
+    request = console.input("[bold cyan]You > [/]")
+    if request.strip().lower() in ("exit", "quit", "sair"):
         break
-    agente = fury_route(pedido)
-    console.print(f"[yellow]Fury → {agente.upper()}[/]")
-    resposta = AGENTES[agente][1](pedido)
-    console.print(f"[green]{agente.upper()}:[/] {resposta}")
+    agent = fury_route(request)
+    console.print(f"[yellow]Fury → {agent.upper()}[/]")
+    response = AGENTS[agent][1](request)
+    console.print(f"[green]{agent.upper()}:[/] {response}")
