@@ -9,6 +9,7 @@ chroma_db/
 *.sqlite
 *.db
 logs/
+docs/
 
 .env
 .idea/
