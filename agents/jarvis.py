@@ -2,6 +2,7 @@ from pathlib import Path
 import ollama
 import json
 from tools.common import get_time
+from logger import log
 
 MODEL = "llama3.2:3b"
 BASE = Path("workspace").resolve()
@@ -156,5 +157,6 @@ def run(request: str, history: list | None = None) -> str:
             except TypeError as e:
                 result = f"Error: wrong arguments ({e})"
             print(f"[tool] {name}({args}) -> {str(result)[:80]}")
+            log.info(f"TOOL | jarvis | {name}({args}) -> {str(result)[:200]!r}")
             messages.append({"role": "tool", "tool_name": name, "content": str(result)})
     return "Too many steps, I stopped."
