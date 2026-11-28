@@ -12,19 +12,32 @@ AGENTS = {
 
 
 def fury_route(request: str) -> str:
-    agent_list = "\n".join(f"- {k}: {desc}" for k, (desc, _) in AGENTS.items())
     prompt = (
-        "You are Nick Fury, a router. Pick the right agent for the request:\n"
-        f"{agent_list}\n\n"
-        f"Request: {request}\n"
-        "Reply ONLY with the agent name."
+        "You are a router. Reply with ONE word: jarvis or edith.\n"
+        "jarvis = ONLY when the user wants to create, list or find files/folders on the computer.\n"
+        "edith = everything else (questions, explanations, general knowledge, chat).\n\n"
+        "Examples:\n"
+        "Create a folder for my photos -> jarvis\n"
+        "What files do I have? -> jarvis\n"
+        "Where is that folder? -> jarvis\n"
+        "Read the file test.txt -> jarvis\n"
+        "What time is it? -> jarvis\n"
+        "What is today's date? -> jarvis\n"
+        "What is a RAG file? -> edith\n"
+        "How does an embedding work? -> edith\n"
+        "What is your knowledge cutoff? -> edith\n\n"
+        f"Request: {request} ->"
     )
-    r = ollama.chat(model=MODEL, messages=[{"role": "user", "content": prompt}])
+    r = ollama.chat(
+        model=MODEL,
+        messages=[{"role": "user", "content": prompt}],
+        options={"temperature": 0},
+    )
     answer = r.message.content.strip().lower()
-    for name in AGENTS:  # tolerates answers like "jarvis." or "Agent: jarvis"
+    for name in AGENTS:
         if name in answer:
             return name
-    return "edith"  # default
+    return "edith"
 
 
 while True:
