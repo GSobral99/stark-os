@@ -1,16 +1,16 @@
 import pytest
-from agents.jarvis import _safe, BASE
+from tools.files import safe_path, BASE
 
 
 def test_inside_workspace():
-    assert _safe("notes/a.txt").is_relative_to(BASE)
+    assert safe_path("notes/a.txt").is_relative_to(BASE)
 
 
 def test_blocks_parent_directory():
     with pytest.raises(ValueError):
-        _safe("../secret.txt")
+        safe_path("../secret.txt")
 
 
 def test_blocks_absolute_path():
     with pytest.raises(ValueError):
-        _safe("/etc/passwd")
+        safe_path("/etc/passwd")
