@@ -34,6 +34,16 @@ CASES = [
     ("Explain what a buffer overflow is", "edith"),
     ("Read the file todo.txt", "jarvis"),
     ("Show me the content of notes.txt", "jarvis"),
+    ("Is there SQL injection in app.py?", "ultron"),
+    ("Does login.py have any security holes?", "ultron"),
+    ("Cria um ficheiro chamado review.py", "jarvis"),
+    ("Read app.py", "jarvis"),
+    ("How do I prevent command injection?", "edith"),
+    ("Tell me what is inside vulnerable.py", "jarvis"),
+    ("Há vulnerabilidades no utils.py?", "ultron"),
+    ("What does my document say about SPF?", "edith"),
+    ("List the python files I have", "jarvis"),
+    ("Why is eval dangerous?", "edith"),
 ]
 
 console = Console()
