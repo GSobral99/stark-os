@@ -3,7 +3,7 @@ from logger import log
 
 MODEL = "llama3.2:3b"
 DEFAULT = "edith"
-AGENT_NAMES = ("jarvis", "edith", "ultron")
+AGENT_NAMES = ("jarvis", "edith", "ultron", "friday")
 
 ROUTER_PROMPT = (
     "You are a router. Reply with ONE word: jarvis, edith or ultron.\n"
@@ -11,6 +11,8 @@ ROUTER_PROMPT = (
     "or the current date or time.\n"
     "ultron = review, audit or analyze SOURCE CODE files "
     "(bugs, security, vulnerabilities, optimization).\n"
+    "friday = computer resources (CPU, RAM, disk, processes), analyzing the Stark log, "
+    "or summarizing CSV/JSON data files.\n"
     "edith = everything else (questions, explanations, general knowledge, chat).\n\n"
     "Examples:\n"
     "Create a folder for my photos -> jarvis\n"
@@ -25,6 +27,12 @@ ROUTER_PROMPT = (
     "What is a RAG file? -> edith\n"
     "How does an embedding work? -> edith\n"
     "What is SQL injection? -> edith\n"
+    "How much RAM am I using? -> friday\n"
+    "What is my CPU usage? -> friday\n"
+    "Analyze the log file -> friday\n"
+    "Summarize sales.csv -> friday\n"
+    "Quanta memória está livre? -> friday\n"
+    "What is RAM? -> edith\n"
     "What is your knowledge cutoff? -> edith\n\n"
     "Request: {request} ->"
 )

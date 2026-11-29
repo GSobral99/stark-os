@@ -1,6 +1,8 @@
 from rich.console import Console
 from rich.table import Table
 from fury import route
+import os
+os.environ["STARK_NO_LOG"] = "1"
 
 CASES = [
     # (request, expected)
@@ -44,6 +46,16 @@ CASES = [
     ("What does my document say about SPF?", "edith"),
     ("List the python files I have", "jarvis"),
     ("Why is eval dangerous?", "edith"),
+    ("How much memory is my computer using?", "friday"),
+    ("Is my CPU busy right now?", "friday"),
+    ("Analyze the log", "friday"),
+    ("Quantas vezes usei o ULTRON?", "friday"),
+    ("Summarize data.csv", "friday"),
+    ("Resume o ficheiro vendas.json", "friday"),
+    ("What processes use the most RAM?", "friday"),
+    ("What is a CPU?", "edith"),
+    ("Explain what a log file is", "edith"),
+    ("Read the file todo.txt", "jarvis"),
 ]
 
 console = Console()

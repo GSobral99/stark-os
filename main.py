@@ -2,14 +2,14 @@ from rich.console import Console
 
 import chain
 import commands
-from agents import jarvis, edith, ultron
+from agents import jarvis, edith, ultron, friday
 from fury import route
 from logger import log
 from tools import memory
 
 console = Console()
 
-AGENTS = {"jarvis": jarvis.run, "edith": edith.run, "ultron": ultron.run}
+AGENTS = {"jarvis": jarvis.run, "edith": edith.run, "ultron": ultron.run, "friday": friday.run}
 PRELOAD = 0  # mensagens da sessão anterior a carregar (0 = começar limpo)
 history = memory.recent_messages(PRELOAD)
 
