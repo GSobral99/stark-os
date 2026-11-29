@@ -2,23 +2,29 @@ import ollama
 from logger import log
 
 MODEL = "llama3.2:3b"
-AGENT_NAMES = ("jarvis", "edith")
 DEFAULT = "edith"
+AGENT_NAMES = ("jarvis", "edith", "ultron")
 
 ROUTER_PROMPT = (
-    "You are a router. Reply with ONE word: jarvis or edith.\n"
-    "jarvis = ONLY when the user wants to create, list, read, write or find files/folders "
-    "on the computer, or asks for the current date or time.\n"
+    "You are a router. Reply with ONE word: jarvis, edith or ultron.\n"
+    "jarvis = create, list, read or write files/folders on the computer, "
+    "or the current date or time.\n"
+    "ultron = review, audit or analyze SOURCE CODE files "
+    "(bugs, security, vulnerabilities, optimization).\n"
     "edith = everything else (questions, explanations, general knowledge, chat).\n\n"
     "Examples:\n"
     "Create a folder for my photos -> jarvis\n"
     "What files do I have? -> jarvis\n"
-    "Where is that folder? -> jarvis\n"
     "Read the file test.txt -> jarvis\n"
     "Write a file called todo.txt with my tasks -> jarvis\n"
     "What time is it? -> jarvis\n"
+    "Review the code in app.py -> ultron\n"
+    "Is there any vulnerability in login.py? -> ultron\n"
+    "Check vulnerable.py for security problems -> ultron\n"
+    "Faz uma revisão do ficheiro utils.py -> ultron\n"
     "What is a RAG file? -> edith\n"
     "How does an embedding work? -> edith\n"
+    "What is SQL injection? -> edith\n"
     "What is your knowledge cutoff? -> edith\n\n"
     "Request: {request} ->"
 )

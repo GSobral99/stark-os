@@ -24,6 +24,16 @@ CASES = [
     ("O que é o ChromaDB?", "edith"),
     ("Tell me a fun fact", "edith"),
     ("Hello, how are you?", "edith"),
+    ("Review the code in vulnerable.py", "ultron"),
+    ("Find security problems in app.py", "ultron"),
+    ("Is login.py safe?", "ultron"),
+    ("Revê o ficheiro main.py", "ultron"),
+    ("Audit utils.py for vulnerabilities", "ultron"),
+    ("Can you optimize sort.py?", "ultron"),
+    ("What is SQL injection?", "edith"),
+    ("Explain what a buffer overflow is", "edith"),
+    ("Read the file todo.txt", "jarvis"),
+    ("Show me the content of notes.txt", "jarvis"),
 ]
 
 console = Console()
