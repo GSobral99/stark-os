@@ -10,6 +10,7 @@ chroma_db/
 *.db
 logs/
 docs/
+data/
 
 .env
 .idea/

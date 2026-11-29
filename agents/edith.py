@@ -9,10 +9,27 @@ SYSTEM = (
     "You are E.D.I.T.H., an expert in researching and explaining knowledge. "
     "Provide clear explanations, using the user's language. "
     "If you do not know the answer, state that you do not know."
+    "Facts about the user listed in this prompt count as things you know."
 )
 
+def explain(topic: str, request: str) -> str:
+    system = (
+        "You help a code reviewer. In at most 4 short lines, say what to look for in "
+        "SOURCE CODE to detect the given vulnerability. Mention concrete code patterns "
+        "(functions, string operations). Never say you don't know. "
+        "Reply in the same language as the user's request."
+    )
+    r = ollama.chat(
+        model=MODEL,
+        messages=[
+            {"role": "system", "content": system},
+            {"role": "user", "content": f"Request: {request}\nVulnerability: {topic}"},
+        ],
+        options={"temperature": 0, "num_predict": 150},
+    )
+    return r.message.content
 
-def run(request: str, history: list | None = None) -> str:
+def run(request: str, history: list | None = None, use_docs: bool = True, facts: str = "") -> str:
     hits = search(request)
     for h in hits:
         log.info(f"RAG | {h['source']} p{h['page']} | distance={h['distance']:.3f}")
@@ -22,7 +39,7 @@ def run(request: str, history: list | None = None) -> str:
     else:
         hits = []  # nada relevante: responde sem documentos
 
-    system = f"{SYSTEM}\nCurrent date and time: {now_str()}."
+    system = f"{SYSTEM}\nCurrent date and time: {now_str()}.{facts}"
     if hits:
         context = "\n\n".join(
             f"[{h['source']}, p.{h['page']}]\n{h['text']}" for h in hits
