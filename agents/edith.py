@@ -11,6 +11,22 @@ SYSTEM = (
     "If you do not know the answer, state that you do not know."
 )
 
+def explain(topic: str, request: str) -> str:
+    system = (
+        "You help a code reviewer. In at most 4 short lines, say what to look for in "
+        "SOURCE CODE to detect the given vulnerability. Mention concrete code patterns "
+        "(functions, string operations). Never say you don't know. "
+        "Reply in the same language as the user's request."
+    )
+    r = ollama.chat(
+        model=MODEL,
+        messages=[
+            {"role": "system", "content": system},
+            {"role": "user", "content": f"Request: {request}\nVulnerability: {topic}"},
+        ],
+        options={"temperature": 0, "num_predict": 150},
+    )
+    return r.message.content
 
 def run(request: str, history: list | None = None) -> str:
     hits = search(request)

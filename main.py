@@ -1,5 +1,6 @@
 from rich.console import Console
 from agents import jarvis, edith, ultron
+import chain
 from fury import route
 from logger import log
 
@@ -15,11 +16,19 @@ while True:
     if request.strip().lower() in ("exit", "quit", "sair"):
         log.info("=== SESSION END ===")
         break
-    agent = route(request)
-    console.print(f"[yellow]Fury → {agent.upper()}[/]")
-    response = AGENTS[agent](request, history)
-    log.info(f"RESPONSE | {agent} | {response[:300]!r}")
-    console.print(f"[green]{agent.upper()}:[/] {response}")
+
+    topic = chain.match(request)
+    if topic:
+        label = "EDITH + ULTRON"
+        console.print(f"[yellow]Fury → EDITH → ULTRON (chain: {topic})[/]")
+        response = chain.run(request, topic)
+    else:
+        label = route(request)
+        console.print(f"[yellow]Fury → {label.upper()}[/]")
+        response = AGENTS[label](request, history)
+
+    log.info(f"RESPONSE | {label} | {response[:300]!r}")
+    console.print(f"[green]{label.upper()}:[/] {response}")
     history += [
         {"role": "user", "content": request},
         {"role": "assistant", "content": response},

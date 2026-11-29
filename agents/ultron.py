@@ -71,22 +71,28 @@ def scan(code: str) -> list[tuple[int, str]]:
                 findings.append((n, msg))
     return findings
 
+def matches(text: str, focus: tuple[str, ...]) -> bool:
+    t = text.lower()
+    return any(k in t for k in focus)
 
-def render(issues: list[dict], n_lines: int) -> str:
+def render(issues: list[dict], n_lines: int, focus=None, focus_lines=frozenset()) -> str:
     seen, out = set(), []
     for it in issues:
         line = it.get("line")
         if not isinstance(line, int) or not 1 <= line <= n_lines or line in seen:
             continue  # linha inventada ou repetida
+        if focus and line not in focus_lines and not matches(it.get("issue", ""), focus):
+            continue  # fora do tema pedido
         seen.add(line)
         out.append(
             f"[{it.get('severity', '?')}] line {line}: {it.get('issue', '')}\n"
             f"    Fix: {it.get('fix', '')}"
         )
-    return "\n\n".join(out) or "No security issues found by the model."
+    empty = "No matching issues found by the model." if focus else "No security issues found by the model."
+    return "\n\n".join(out) or empty
 
 
-def run(request: str, history: list | None = None) -> str:
+def run(request: str, history: list | None = None, context: str | None = None, focus=None) -> str:
     path = find_path(request)
     if path:
         code = read_file(path)
@@ -99,6 +105,10 @@ def run(request: str, history: list | None = None) -> str:
         return "Tell me which file to review (e.g. 'review app.py') or paste the code."
 
     findings = scan(code)
+    focus_lines = set()
+    if focus:
+        findings = [(n, m) for n, m in findings if matches(m, focus)]
+        focus_lines = {n for n, _ in findings}
     for n, msg in findings:
         log.info(f"ULTRON | scan | {source}:{n} | {msg}")
 
@@ -113,7 +123,8 @@ def run(request: str, history: list | None = None) -> str:
             "\n\nThe automated scan found nothing. Only report a problem if you are "
             "certain it is a real security vulnerability."
         )
-    user = f"File: {source}\n```\n{numbered}\n```{hints}"
+    extra = f"\n\nBackground from E.D.I.T.H. (what to look for):\n{context}" if context else ""
+    user = f"File: {source}\n```\n{numbered}\n```{hints}{extra}"
 
     # sem histórico: cada revisão é independente e o histórico só confundia o modelo
     messages = [
@@ -127,7 +138,7 @@ def run(request: str, history: list | None = None) -> str:
         options={"temperature": 0, "num_ctx": 4096},
     )
     try:
-        answer = render(json.loads(r.message.content).get("issues", []), len(lines))
+        answer = render(json.loads(r.message.content).get("issues", []), len(lines), focus, focus_lines)
     except (json.JSONDecodeError, AttributeError):
         answer = r.message.content
 
