@@ -1,11 +1,11 @@
 from rich.console import Console
-from agents import jarvis, edith
+from agents import jarvis, edith, ultron
 from fury import route
 from logger import log
 
 console = Console()
 
-AGENTS = {"jarvis": jarvis.run, "edith": edith.run}
+AGENTS = {"jarvis": jarvis.run, "edith": edith.run, "ultron": ultron.run}
 history = []
 
 log.info("=== SESSION START ===")
