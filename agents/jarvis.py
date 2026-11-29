@@ -90,8 +90,8 @@ SYSTEM = (
 )
 
 
-def run(request: str, history: list | None = None) -> str:
-    messages = [{"role": "system", "content": SYSTEM}]
+def run(request: str, history: list | None = None, facts: str = "") -> str:
+    messages = [{"role": "system", "content": SYSTEM + facts}]
     messages += history or []
     messages.append({"role": "user", "content": request})
     for _ in range(5):  # step limit

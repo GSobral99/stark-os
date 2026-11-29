@@ -92,7 +92,8 @@ def render(issues: list[dict], n_lines: int, focus=None, focus_lines=frozenset()
     return "\n\n".join(out) or empty
 
 
-def run(request: str, history: list | None = None, context: str | None = None, focus=None) -> str:
+def run(request: str, history: list | None = None, context: str | None = None,
+    focus=None, facts: str = "") -> str:
     path = find_path(request)
     if path:
         code = read_file(path)
