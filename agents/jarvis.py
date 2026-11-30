@@ -4,6 +4,7 @@ import json
 from tools.common import get_time
 from logger import log
 from tools.files import BASE, safe_path, list_files, read_file
+from ui import tool_call
 
 MODEL = "llama3.2:3b"
 BASE.mkdir(exist_ok=True)
@@ -16,7 +17,7 @@ def create_directory(name: str) -> str:
         name: Name or directory path (to create).
     """
     try:
-        _safe(name).mkdir(parents=True, exist_ok=True)
+        safe_path(name).mkdir(parents=True, exist_ok=True)
         return f"Directory '{name}' created."
     except Exception as e:
         return f"Error: {e}"
@@ -34,9 +35,11 @@ def write_file(path: str, content: str, overwrite: bool = False) -> str:
         overwrite: Set to true only if the user explicitly asked to replace an existing file.
     """
     try:
+        if isinstance(overwrite, str):
+            overwrite = overwrite.strip().lower() == "true"
         if len(content) > MAX_WRITE:
             return f"Error: content too large ({len(content)} characters, max {MAX_WRITE})."
-        p = _safe(path)
+        p = safe_path(path)
         if p.is_dir():
             return f"Error: '{path}' is a directory."
         existed = p.exists()
@@ -94,6 +97,7 @@ def run(request: str, history: list | None = None, facts: str = "") -> str:
     messages = [{"role": "system", "content": SYSTEM + facts}]
     messages += history or []
     messages.append({"role": "user", "content": request})
+    done = set()  # fora do ciclo: deteta repetições entre passos
     for _ in range(5):  # step limit
         r = ollama.chat(
             model=MODEL,
@@ -107,15 +111,23 @@ def run(request: str, history: list | None = None, facts: str = "") -> str:
         if not calls:
             calls = _extract_text_calls(msg.content or "")
         if not calls:
-            return msg.content
-        done = set()
+            return msg.content or "(no response)"
+        errors = []
         for name, args in calls:
+            key = (name, json.dumps(args, sort_keys=True))
+            if key in done:
+                continue
+            done.add(key)
             fn = TOOLS.get(name)
             try:
-                result = fn(**args) if fn else f"Unknown tool '{name}'."
+                result = fn(**args) if fn else f"Error: unknown tool '{name}'."
             except TypeError as e:
                 result = f"Error: wrong arguments ({e})"
-            print(f"[tool] {name}({args}) -> {str(result)[:80]}")
+            tool_call(name, args, result)
             log.info(f"TOOL | jarvis | {name}({args}) -> {str(result)[:200]!r}")
             messages.append({"role": "tool", "tool_name": name, "content": str(result)})
+            if str(result).startswith("Error"):
+                errors.append(str(result))
+        if errors:
+            return "\n".join(errors)
     return "Too many steps, I stopped."

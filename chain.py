@@ -29,20 +29,22 @@ def match(request: str) -> str | None:
     return next((t for t in TOPICS if t in r), None)
 
 
-def run(request: str, topic: str) -> str:
+def run(request: str, topic: str, progress=None) -> list[tuple[str, str]]:
+    """Returns the chain steps as (agent, text). `progress(agent)` is called before each step."""
     path = ultron.find_path(request)
-    if read_file(path).startswith("Error"):
-        return read_file(path)  # ficheiro inexistente: não gasta o modelo
+    check = read_file(path)
+    if check.startswith("Error"):
+        return [("ultron", check)]  # ficheiro inexistente: não gasta o modelo
 
     log.info(f"CHAIN | topic={topic} | file={path}")
+    if progress:
+        progress("edith")
     explanation = edith.explain(topic, request)
-
     log.info(f"CHAIN | edith | {explanation[:200]!r}")
 
+    if progress:
+        progress("ultron")
     review = ultron.run(request, context=explanation, focus=TOPICS[topic])
     log.info(f"CHAIN | ultron | {review[:200]!r}")
 
-    return (
-        f"E.D.I.T.H. (what to look for):\n{explanation}\n\n"
-        f"U.L.T.R.O.N. (review of {path}):\n{review}"
-    )
+    return [("edith", explanation), ("ultron", review)]

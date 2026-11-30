@@ -91,11 +91,11 @@ def rule_route(request: str) -> str | None:
     return None
 
 
-def route(request: str) -> str:
+def route_info(request: str) -> tuple[str, str]:
     choice = rule_route(request)
     if choice:
         log.info(f"ROUTER | request={request!r} | rule | chosen={choice}")
-        return choice
+        return choice, "rule"
 
     r = ollama.chat(
         model=MODEL,
@@ -104,6 +104,10 @@ def route(request: str) -> str:
     )
     raw = r.message.content.strip().lower()
     found = {n: raw.find(n) for n in AGENT_NAMES if n in raw}
-    choice = min(found, key=found.get) if found else DEFAULT  # o nome que aparece primeiro
+    choice = min(found, key=found.get) if found else DEFAULT
     log.info(f"ROUTER | request={request!r} | llm raw={raw!r} | chosen={choice}")
-    return choice
+    return choice, "llm"
+
+
+def route(request: str) -> str:
+    return route_info(request)[0]
