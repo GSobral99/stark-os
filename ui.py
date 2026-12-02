@@ -111,6 +111,8 @@ def tool_call(name: str, args: dict, result) -> None:
         )
     )
 
+def web_notice(query: str) -> None:
+    console.print(Text(f"Sending to Tavily (external service): {query}", style="dim"))
 
 def error(message: str) -> None:
     console.print(

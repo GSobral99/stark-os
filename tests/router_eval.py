@@ -56,6 +56,8 @@ CASES = [
     ("What is a CPU?", "edith"),
     ("Explain what a log file is", "edith"),
     ("Read the file todo.txt", "jarvis"),
+    ("Search the web for the latest Python version", "edith"),
+    ("Pesquisa na web sobre o LangGraph", "edith"),
 ]
 
 console = Console()
