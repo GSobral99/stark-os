@@ -1,6 +1,6 @@
 # S.T.A.R.K.
 
-A local multi-agent AI system inspired by the Marvel universe. Instead of one monolithic chatbot, a central router (**Nick Fury**) reads each request and hands it to a specialised agent, or chains several agents together. Everything runs locally with [Ollama](https://ollama.com), so there are no API costs and no data leaves the machine.
+A local multi-agent AI system inspired by the Marvel universe. Instead of one monolithic chatbot, a central router (**Nick Fury**) reads each request and hands it to a specialised agent, or chains several agents together. The models run locally with [Ollama](https://ollama.com), so there are no model API costs. No data leaves the machine unless you explicitly ask for a web search, which sends that request to [Tavily](https://tavily.com).
 
 It is designed to run on modest hardware (tested on a laptop with 8 GB of RAM and no GPU) using small models.
 
@@ -10,7 +10,7 @@ It is designed to run on modest hardware (tested on a laptop with 8 GB of RAM an
 |---|---|---|
 | **Nick Fury** | Router and memory owner | Chooses the agent for each request, injects the user's stored facts, handles memory commands |
 | **J.A.R.V.I.S.** | Automation | Lists, reads and writes files and folders inside a sandboxed `workspace/`, tells the time |
-| **E.D.I.T.H.** | Knowledge | Answers questions and explains concepts; uses RAG over your PDFs when the question is about them |
+| **E.D.I.T.H.** | Knowledge | Answers questions and explains concepts; uses RAG over your PDFs when the question is about them; searches the web only when explicitly asked |
 | **U.L.T.R.O.N.** | Code security | Reviews source files for vulnerabilities (static scan plus model review) |
 | **F.R.I.D.A.Y.** | Monitoring and data | Reports CPU/RAM/disk, analyses Stark's own log, summarises CSV/JSON files |
 
@@ -69,6 +69,7 @@ Examples:
 | `read todo.txt` | JARVIS shows the file |
 | `what is SQL injection?` | EDITH explains it |
 | `when are the project presentations?` | EDITH answers from your PDFs, with sources |
+| `search the web for the latest Python version` | EDITH searches with Tavily and lists the sources |
 | `review vulnerable.py` | ULTRON reviews `workspace/vulnerable.py` |
 | `is there SQL injection in vulnerable.py?` | EDITH → ULTRON chain |
 | `how much RAM am I using?` | FRIDAY reports resources, alerts and suggestions |
@@ -96,11 +97,22 @@ Stored facts are passed to the agents in their system prompt, and persist betwee
 
 Re-running `ingest.py` is safe: it updates chunks instead of duplicating them. If you change the embedding model, delete `chroma_db/` and ingest again.
 
+### Web search (optional)
+
+1. Create an API key at [tavily.com](https://tavily.com)
+2. Copy `.env.example` to `.env` and set `TAVILY_API_KEY`
+3. Ask explicitly, e.g. `search the web for ...`, `look up ... online`, `pesquisa na web ...`
+
+The search text is sent to Tavily, and a notice shows exactly what is sent. Stored facts, documents and conversation history are not sent. Requests for recent information (`latest`, `atual`, ...) only look at the last year; if nothing is found, the search is repeated without that filter, which uses a second credit. Searches are limited to 10 per session and 900 per month (counted locally in `data/web_usage.json`). Without a key, everything else still works.
+
+Below the answer, a panel shows one sentence from each source, copied by code and not by the model. Use it to check the citations: the model sometimes credits a source with something it does not say.
+
 ## Safety
 
 - JARVIS only touches files inside `workspace/`; any path that escapes it (`..`, absolute paths) is rejected.
 - `write_file` refuses to replace an existing file unless `overwrite` is explicitly true.
 - ULTRON only analyses code. It never executes it.
+- Web results are given to the model as untrusted data, with an instruction to ignore any commands inside them. A small model may not always obey this.
 - Reading is limited to 4,000 characters per file to protect the small context window.
 
 ## Project structure
@@ -115,7 +127,7 @@ stark-os/
 ├── logger.py          # Writes logs/stark.log
 ├── ingest.py          # Indexes PDFs from docs/ into ChromaDB
 ├── agents/            # jarvis.py, edith.py, ultron.py, friday.py
-├── tools/             # files, rag, memory, system, data, logs, common
+├── tools/             # files, rag, web, memory, system, data, logs, common
 ├── tests/             # unit tests and evaluations
 ├── workspace/         # JARVIS sandbox (git-ignored)
 ├── docs/              # your PDFs (git-ignored)

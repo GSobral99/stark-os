@@ -1,4 +1,5 @@
 from contextlib import contextmanager
+from urllib.parse import urlsplit
 
 from rich.console import Console, Group
 from rich.markdown import Markdown
@@ -113,6 +114,27 @@ def tool_call(name: str, args: dict, result) -> None:
 
 def web_notice(query: str) -> None:
     console.print(Text(f"Sending to Tavily (external service): {query}", style="dim"))
+
+
+def web_excerpts(excerpts: list[tuple[str, str]]) -> None:
+    """Plain text on purpose: this is untrusted content copied from web pages."""
+    if not excerpts:
+        return
+    body = Text()
+    for i, (url, text) in enumerate(excerpts, 1):
+        if i > 1:
+            body.append("\n")
+        body.append(f"[{i}] {urlsplit(url).netloc or url}\n", style="bold")
+        body.append(f"    {text or '(no text)'}", style="dim")
+    console.print(
+        Panel(
+            body,
+            title=Text("what the sources say", style="dim"),
+            title_align="left",
+            border_style="dim",
+        )
+    )
+
 
 def error(message: str) -> None:
     console.print(

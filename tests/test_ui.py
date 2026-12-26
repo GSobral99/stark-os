@@ -29,6 +29,15 @@ def test_tool_call_truncates_and_flattens(monkeypatch):
     assert "created | ok" in out
 
 
+def test_web_excerpts_are_plain_text(monkeypatch):
+    buf = capture(monkeypatch)
+    ui.web_excerpts([])
+    assert buf.getvalue() == ""
+    ui.web_excerpts([("https://a.com/x", "**bold** [red]x[/red]")])
+    out = buf.getvalue()
+    assert "[1] a.com" in out and "**bold** [red]x[/red]" in out
+
+
 def test_route_line(monkeypatch):
     buf = capture(monkeypatch)
     ui.route_line("jarvis", "rule")
