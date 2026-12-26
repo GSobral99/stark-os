@@ -148,7 +148,7 @@ The two evaluation scripts are not collected by pytest on purpose. Run them afte
 
 ## Known limitations
 
-- **Speed:** on CPU only, responses take roughly 15 to 70 seconds, and the first request to each model includes loading time.
+- **Speed:** on CPU only, responses take roughly 15 to 100 seconds (web searches are the slowest), and the first request to each model includes loading time. EDITH shows her answer as it is written, but the wait for the first word remains.
 - **Small models make mistakes.** Anything that can be checked is checked in code, but model explanations (for example the suggested fixes from ULTRON) can be wrong. Treat them as hints, not as an audit.
 - **Routing rules are keyword-based** and can miss unusual phrasings. The router log shows whether a decision came from a rule or from the model.
 - **RAG threshold is calibrated on a small set of documents.** Vague questions about your documents may be treated as unrelated. Re-run `tests.rag_eval` after adding new PDFs.
@@ -161,7 +161,8 @@ The two evaluation scripts are not collected by pytest on purpose. Run them afte
 - [ ] Migrate orchestration to LangGraph (checkpointer for sessions, store for long-term facts)
 - [ ] Sandboxed code execution for ULTRON (Docker)
 - [ ] Automatic fact extraction and relevance-based memory retrieval
-- [ ] Streaming responses
+- [x] Streaming responses (EDITH)
+- [ ] Streaming for FRIDAY's comments
 - [ ] Voice input and output (Faster-Whisper, Piper)
 - [ ] Web dashboard showing agent-to-agent messages
 - [ ] Per-rule fix suggestions written by hand for ULTRON

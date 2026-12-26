@@ -53,8 +53,12 @@ while True:
         else:
             label, how = route_info(request)
             ui.route_line(label, how)
-            with ui.thinking(label):
-                response = AGENTS[label](request, history, facts=facts)
+            if label == "edith":
+                with ui.answering(label) as show:
+                    response = edith.run(request, history, facts=facts, on_text=show)
+            else:
+                with ui.thinking(label):
+                    response = AGENTS[label](request, history, facts=facts)
             ui.agent_panel(label, response, time.perf_counter() - started)
             ui.web_excerpts(edith.take_excerpts())
     except KeyboardInterrupt:

@@ -2,8 +2,11 @@ from contextlib import contextmanager
 from urllib.parse import urlsplit
 
 from rich.console import Console, Group
+from rich.live import Live
 from rich.markdown import Markdown
 from rich.panel import Panel
+from rich.segment import Segment, Segments
+from rich.spinner import Spinner
 from rich.text import Text
 
 console = Console()
@@ -78,6 +81,39 @@ def working_text(agent: str) -> str:
 def thinking(agent: str):
     with console.status(working_text(agent), spinner="dots") as status:
         yield status
+
+
+def _tail(text: str) -> Segments:
+    """The last lines of the answer that fit in the terminal (a taller live panel breaks)."""
+    options = console.options.update(width=max(console.width - 4, 1))
+    lines = console.render_lines(Markdown(text), options)[-max(console.height - 4, 1):]
+    return Segments([s for line in lines for s in (*line, Segment.line())])
+
+
+@contextmanager
+def answering(agent: str):
+    """Spinner until the first text, then a panel that grows. Yields the function that
+    receives the text so far. It disappears at the end: agent_panel prints the final answer."""
+    spinner = Spinner("dots", working_text(agent))
+    color = style_of(agent)
+    text = ""
+
+    def show(so_far: str) -> None:
+        nonlocal text
+        text = so_far
+
+    def render():
+        if not text.strip():
+            return spinner
+        return Panel(
+            _tail(text),
+            title=Text(agent.upper(), style=f"bold {color}"),
+            title_align="left",
+            border_style=color,
+        )
+
+    with Live(console=console, get_renderable=render, refresh_per_second=8, transient=True):
+        yield show
 
 
 def agent_panel(agent: str, text: str, elapsed: float | None = None) -> None:
