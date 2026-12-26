@@ -56,6 +56,7 @@ while True:
             with ui.thinking(label):
                 response = AGENTS[label](request, history, facts=facts)
             ui.agent_panel(label, response, time.perf_counter() - started)
+            ui.web_excerpts(edith.take_excerpts())
     except KeyboardInterrupt:
         ui.fury_says("Cancelled.")
         continue

@@ -1,7 +1,7 @@
 import re
 
 import ollama
-
+from tools.web import wants_web
 from logger import log
 
 MODEL = "llama3.2:3b"
@@ -65,6 +65,9 @@ ROUTER_PROMPT = (
 
 def rule_route(request: str) -> str | None:
     """Deterministic rules. Returns an agent name, or None if no rule applies."""
+    if wants_web(request):
+        return "edith"
+    
     exts = [
         m.group(1).lower()
         for m in FILE_RE.finditer(request)
