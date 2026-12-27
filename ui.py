@@ -37,6 +37,11 @@ def banner() -> None:
         names,
         Text(""),
         Text(
+            "for your PDFs, say so: \"in my documents, ...\"",
+            style="dim",
+            justify="center",
+        ),
+        Text(
             "remember that <fact>  ·  /facts  ·  /forget <id>  ·  exit",
             style="dim",
             justify="center",
