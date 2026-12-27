@@ -1,4 +1,5 @@
 import io
+import time
 
 from rich.console import Console
 
@@ -36,6 +37,22 @@ def test_web_excerpts_are_plain_text(monkeypatch):
     ui.web_excerpts([("https://a.com/x", "**bold** [red]x[/red]")])
     out = buf.getvalue()
     assert "[1] a.com" in out and "**bold** [red]x[/red]" in out
+
+
+def test_answering_streams_and_leaves_only_the_tail(monkeypatch):
+    buf = io.StringIO()
+    console = Console(file=buf, width=60, height=12, force_terminal=True, legacy_windows=False)
+    monkeypatch.setattr(ui, "console", console)
+    with ui.answering("edith") as show:
+        deadline = time.monotonic() + 3  # o primeiro desenho é feito por outra thread
+        while "EDITH is working" not in buf.getvalue() and time.monotonic() < deadline:
+            time.sleep(0.02)
+        assert "EDITH is working" in buf.getvalue()
+        show("\n\n".join(f"line{i}" for i in range(50)))
+        lines = console.render_lines(ui._tail("\n\n".join(f"line{i}" for i in range(50))))
+    out = buf.getvalue()
+    assert "line49" in out and "line0 " not in out
+    assert len(lines) <= 12 - 4 + 1
 
 
 def test_route_line(monkeypatch):

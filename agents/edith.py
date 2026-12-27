@@ -1,3 +1,5 @@
+from collections.abc import Callable
+
 import ollama
 from logger import log
 from tools.common import now_str
@@ -25,6 +27,17 @@ def take_excerpts() -> list[tuple[str, str]]:
     return taken
 
 
+def _ask(messages: list, options: dict, on_text: Callable[[str], None] | None) -> str:
+    """Calls the model. `on_text` receives all the text so far, each time more arrives."""
+    text = ""
+    for part in ollama.chat(model=MODEL, messages=messages, options=options, stream=True):
+        if part.message.content:
+            text += part.message.content
+            if on_text:
+                on_text(text)
+    return text
+
+
 def explain(topic: str, request: str) -> str:
     system = (
         "You help a code reviewer. In at most 4 short lines, say what to look for in "
@@ -42,7 +55,7 @@ def explain(topic: str, request: str) -> str:
     )
     return r.message.content
 
-def answer_from_web(request: str, history: list | None, facts: str) -> str:
+def answer_from_web(request: str, history: list | None, facts: str, on_text=None) -> str:
     query = web.clean_query(request)
     web_notice(query)
     try:
@@ -72,18 +85,17 @@ def answer_from_web(request: str, history: list | None, facts: str) -> str:
     messages = [{"role": "system", "content": system}]
     messages += (history or [])[-4:]
     messages.append({"role": "user", "content": request})
-    r = ollama.chat(
-        model=MODEL,
-        messages=messages,
-        options={"temperature": 0, "num_ctx": 4096, "num_predict": 300},
+    answer = _ask(
+        messages, {"temperature": 0, "num_ctx": 4096, "num_predict": 300}, on_text
     )
     _excerpts[:] = [(x["url"], web.excerpt(x["content"], query)) for x in results]
     sources = "\n".join(f"- [{i}] {x['url']}" for i, x in enumerate(results, 1))
-    return f"{r.message.content}\n\nSources:\n\n{sources}\n\n(Web search via Tavily: {web.usage_text()})"
+    return f"{answer}\n\nSources:\n\n{sources}\n\n(Web search via Tavily: {web.usage_text()})"
 
-def run(request: str, history: list | None = None, use_docs: bool = True, facts: str = "") -> str:
+def run(request: str, history: list | None = None, use_docs: bool = True, facts: str = "",
+        on_text: Callable[[str], None] | None = None) -> str:
     if web.wants_web(request):
-        return answer_from_web(request, history, facts)
+        return answer_from_web(request, history, facts, on_text)
 
     hits = search(request)
     for h in hits:
@@ -109,8 +121,7 @@ def run(request: str, history: list | None = None, use_docs: bool = True, facts:
     messages = [{"role": "system", "content": system}]
     messages += history or []
     messages.append({"role": "user", "content": request})
-    r = ollama.chat(model=MODEL, messages=messages, options={"temperature": 0})
-    answer = r.message.content
+    answer = _ask(messages, {"temperature": 0}, on_text)
     if hits:
         sources = sorted({f"{h['source']} p.{h['page']}" for h in hits})
         answer += "\n\nSources: " + ", ".join(sources)

@@ -76,7 +76,7 @@ def test_edith_web_request_skips_rag(monkeypatch):
         raise AssertionError("RAG must not run for web requests")
 
     monkeypatch.setattr(edith, "search", no_rag)
-    monkeypatch.setattr(edith, "answer_from_web", lambda request, history, facts: "web answer")
+    monkeypatch.setattr(edith, "answer_from_web", lambda *args: "web answer")
     assert edith.run("search the web for Python") == "web answer"
 
 
@@ -150,7 +150,7 @@ def test_excerpts_stay_out_of_the_answer(monkeypatch):
     results = [{"title": "T", "url": "http://a.com/x", "content": "Python SECRET 3.15"}]
     reply = types.SimpleNamespace(message=types.SimpleNamespace(content="answer [1]"))
     monkeypatch.setattr(web, "search", lambda q: results)
-    monkeypatch.setattr(edith.ollama, "chat", lambda **k: reply)
+    monkeypatch.setattr(edith.ollama, "chat", lambda **k: [reply])
     answer = edith.run("search the web for python")
     assert "http://a.com/x" in answer and "SECRET" not in answer
     assert edith.take_excerpts() == [("http://a.com/x", "Python SECRET 3.15")]
