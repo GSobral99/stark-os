@@ -10,7 +10,7 @@ It is designed to run on modest hardware (tested on a laptop with 8 GB of RAM an
 |---|---|---|
 | **Nick Fury** | Router and memory owner | Chooses the agent for each request, injects the user's stored facts, handles memory commands |
 | **J.A.R.V.I.S.** | Automation | Lists, reads and writes files and folders inside a sandboxed `workspace/`, tells the time |
-| **E.D.I.T.H.** | Knowledge | Answers questions and explains concepts; uses RAG over your PDFs when the question is about them; searches the web only when explicitly asked |
+| **E.D.I.T.H.** | Knowledge | Answers questions and explains concepts; uses RAG over your PDFs when the question mentions them; searches the web only when explicitly asked |
 | **U.L.T.R.O.N.** | Code security | Reviews source files for vulnerabilities (static scan plus model review) |
 | **F.R.I.D.A.Y.** | Monitoring and data | Reports CPU/RAM/disk, analyses Stark's own log, summarises CSV/JSON files |
 
@@ -24,7 +24,7 @@ Small models (3B) are unreliable at planning, so the code does everything that c
 - **ULTRON:** a regex scanner finds known patterns; the model must answer in a JSON schema, and the code discards invented or duplicated lines.
 - **FRIDAY:** every number comes from `psutil`, `pandas` or the log parser. Alerts and suggestions are computed in code. The raw data is always printed under the model's comment so it can be checked.
 - **JARVIS:** tool errors are returned as they are, never rewritten by the model. Files are never overwritten unless explicitly requested.
-- **EDITH (RAG):** documents are only used when the best-matching chunk is close enough, and sources are cited only when they were used.
+- **EDITH (RAG):** documents are only searched when the question mentions them, only used when the best-matching chunk is close enough, and sources are cited only when they were used.
 
 ## Requirements
 
@@ -93,7 +93,9 @@ Stored facts are passed to the agents in their system prompt, and persist betwee
 
 1. Put PDFs in `docs/`
 2. Run `python ingest.py`
-3. Ask EDITH about them
+3. Ask EDITH about them, using a word such as `documents`, `PDF`, `slides`, `course`, `deadline`, `presentation`, `documentos`, `curso` or `prazo`
+
+Other questions are answered without the PDFs: `explain how SPF works` does not search them, `explain how SPF works, using my documents` does. Each search makes Ollama swap models, which can take from seconds to minutes when RAM is short. The full list of words is `DOCS_RE` in `tools/rag.py`.
 
 Re-running `ingest.py` is safe: it updates chunks instead of duplicating them. If you change the embedding model, delete `chroma_db/` and ingest again.
 
@@ -151,7 +153,7 @@ The two evaluation scripts are not collected by pytest on purpose. Run them afte
 - **Speed:** on CPU only, responses take roughly 15 to 100 seconds (web searches are the slowest), and the first request to each model includes loading time. EDITH shows her answer as it is written, but the wait for the first word remains.
 - **Small models make mistakes.** Anything that can be checked is checked in code, but model explanations (for example the suggested fixes from ULTRON) can be wrong. Treat them as hints, not as an audit.
 - **Routing rules are keyword-based** and can miss unusual phrasings. The router log shows whether a decision came from a rule or from the model.
-- **RAG threshold is calibrated on a small set of documents.** Vague questions about your documents may be treated as unrelated. Re-run `tests.rag_eval` after adding new PDFs.
+- **RAG threshold is calibrated on a small set of documents.** Vague questions about your documents may be treated as unrelated, and follow-up questions must mention the documents again to search them. Re-run `tests.rag_eval` after adding new PDFs.
 - **ULTRON** covers security issues only (not style or performance), and only reviews the first 4,000 characters of a file.
 - **FRIDAY** recognises a fixed set of keywords and only reads `.csv` and `.json` files from `workspace/`.
 - **Memory** stores only what you explicitly tell it to remember.

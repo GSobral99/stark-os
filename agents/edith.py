@@ -3,7 +3,7 @@ from collections.abc import Callable
 import ollama
 from logger import log
 from tools.common import now_str
-from tools.rag import search
+from tools.rag import search, wants_docs
 from tools import web
 from ui import web_notice
 
@@ -97,7 +97,7 @@ def run(request: str, history: list | None = None, use_docs: bool = True, facts:
     if web.wants_web(request):
         return answer_from_web(request, history, facts, on_text)
 
-    hits = search(request)
+    hits = search(request) if use_docs and wants_docs(request) else []
     for h in hits:
         log.info(f"RAG | {h['source']} p{h['page']} | distance={h['distance']:.3f}")
 

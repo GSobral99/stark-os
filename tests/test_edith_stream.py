@@ -31,7 +31,7 @@ def test_sources_are_only_in_the_final_answer(monkeypatch):
     monkeypatch.setattr(edith, "search", lambda q: [hit])
     monkeypatch.setattr(edith.ollama, "chat", lambda **k: iter([part("Hello")]))
     seen = []
-    assert edith.run("hi", on_text=seen.append).endswith("Sources: a.pdf p.2")
+    assert edith.run("what is in my documents?", on_text=seen.append).endswith("Sources: a.pdf p.2")
     assert seen == ["Hello"]
 
 
